@@ -1,6 +1,6 @@
 {
   "name": "sermon-pattern-outline",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "설교집 또는 유튜브 설교 영상에서 설교 패턴(구조·수사·예화·신학 움직임)을 분석하고, 한국어 STE 개조식 아웃라인과 HTML 뷰어로 정리하는 스킬·에이전트 모음.",
   "author": {
     "name": "paul4you-isaac"

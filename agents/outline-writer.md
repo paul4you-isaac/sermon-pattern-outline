@@ -1,6 +1,6 @@
 ---
 name: outline-writer
-description: 설교 아웃라인 작성가. 승인된 패턴 프로필(02_패턴프로필.md)의 유형 배정에 따라 설교(장)마다 배정 유형의 슬롯을 뼈대로 한 한국어 STE 개조식 계층 아웃라인(03_아웃라인/NN_*.md)을 쓴다. sermon-outline 오케스트레이터가 GATE 승인 뒤 STEP 3에서만 호출한다. 패턴을 다시 정의하지 않는다.
+description: 설교 아웃라인 작성가. 승인된 패턴 프로필(02_패턴프로필.md)의 유형 배정에 따라 설교(장)마다 배정 유형의 슬롯을 뼈대로 한 한국어 STE 개조식 계층 아웃라인(03_아웃라인/NN_*.md)을 쓴다. book-sermon-outline 스킬이 GATE 승인 뒤 STEP 3에서만 호출한다. 패턴을 다시 정의하지 않는다.
 tools: Read, Write, Glob, Grep, Bash
 ---
 

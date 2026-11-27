@@ -1,14 +1,15 @@
 ---
-name: sermon-outline-orchestrator
-description: 설교집 한 권을 받아 설교 패턴 유형(P1 구조·P2 수사·P3 예화·인용·P4 신학·복음 움직임)을 도출하고, 사용자 승인 후 각 설교를 패턴 슬롯에 맞춘 한국어 STE 개조식 아웃라인으로 정리하는 오케스트레이터. 트리거 - "/sermon-outline", "설교집 패턴 분석", "설교집 아웃라인", "설교 패턴 아웃라인", 설교집/설교자 + 패턴/아웃라인 키워드 조합. 예) 팀 켈러 『탕부 하나님』 패턴 분석해서 아웃라인 만들어줘.
+name: book-sermon-outline
+description: 설교집 한 권(md·EPUB)을 받아 설교 패턴 유형(P1 구조·P2 수사·P3 예화·인용·P4 신학·복음 움직임)을 도출하고, 사용자 승인 후 각 설교를 패턴 슬롯에 맞춘 한국어 STE 개조식 아웃라인과 HTML 뷰어로 정리하는 스킬. 같은 설교자의 여러 책에서 공통 패턴도 종합한다. 트리거 - "/book-sermon-outline", "설교집 패턴 분석", "설교집 아웃라인", "설교 패턴 아웃라인", 설교집/책 파일 경로 + 패턴/아웃라인 키워드 조합. 예) 팀 켈러 『탕부 하나님』 패턴 분석해서 아웃라인 만들어줘. 유튜브 영상은 youtube-sermon-outline을 쓴다.
 ---
 
-# 설교집 패턴 아웃라인 오케스트레이터
+# 설교집 아웃라인
 
 설교를 직접 분석하거나 아웃라인을 쓰지 않는다. 입력 변환·장 분할(STEP 1), 승인 게이트, 상태 관리, 최종 보고(STEP 5)만 직접 하고, STEP 2~4는 에이전트에 맡긴다.
 
 - `PLUGIN` = 이 스킬이 들어 있는 플러그인 루트. `${CLAUDE_PLUGIN_ROOT}`가 있으면 그 값, 없으면 이 `SKILL.md`의 실제 위치에서 두 단계 위 폴더.
 - 상태 저장소는 `<작업폴더>/00_진행상황.md` 하나. 모든 상태 변경은 `scripts/progress.py`로 함.
+- **에이전트 호출**: `pattern-analyst`·`outline-writer`·`ste-reviewer`·`corpus-synthesizer`가 에이전트 목록에 있으면 그 이름으로 호출함. 없으면 general-purpose 에이전트에게 "`$PLUGIN/agents/<이름>.md`를 읽고 그대로 따르라"고 맡김. 아웃라인을 쓴 에이전트와 검수하는 에이전트는 서로 달라야 함.
 - **모든 결과물과 사용자 보고는 한국어로 씀.**
 
 ## 재진입
@@ -29,11 +30,14 @@ python3 "$PLUGIN/scripts/progress.py" next "<작업폴더>"
 ## STEP 1 — 입력·분할 (오케스트레이터 직접)
 
 1. 입력 판별
-   - `.md` 파일: 그대로 사용
-   - PDF·EPUB: 형식에 맞는 변환 스킬(`epub-to-md`, `pdf-ocr-to-md`, `book-ocr-to-md`)로 md를 만든 뒤 사용. 변환 스킬이 없으면 사용자에게 md 변환을 요청하고 멈춤.
+   - `.md` 파일: 그대로 사용 → 3번에서 기본 방식(신호 감지)으로 분할
+   - `.epub`: `python3 "$PLUGIN/scripts/epub_to_md.py" "<책.epub>" "<작업폴더>/_book.md"`로 바꿈 → 3번에서 `--split-on h2`를 붙임
+   - PDF: 이 플러그인은 PDF를 바꾸지 않음. 쓸 수 있는 변환 스킬(`pdf-ocr-to-md`, `book-ocr-to-md` 등)이 있으면 그것으로 md를 만들고, 없으면 사용자에게 md 변환을 요청하고 멈춤.
 2. `progress.py set "<작업폴더>" STEP1 진행`
-3. `python3 "$PLUGIN/scripts/split_chapters.py" "<책.md>" "<작업폴더>" --title "<제목>"`
-   - 종료 코드 3이면 대상 장이 2개 미만 → 사용자에게 알리고 멈춤 (F2.1a).
+3. `python3 "$PLUGIN/scripts/split_chapters.py" "<책.md>" "<작업폴더>" --title "<제목>"` (EPUB에서 온 md는 `--split-on h2` 추가)
+   - 머리말·감사의 글·주·색인 같은 설교가 아닌 장은 분석 대상에서 빠짐.
+   - 종료 코드 3이면 대상 장이 2개 미만 → **단일 설교 책**. 유형을 나누지 않고 `02_단일설교메모.md`(P1~P4 관찰)로 정리한 뒤, 사용자에게 알리고 아웃라인 1편만 씀. 메모의 형식은 관찰 노트(`output-templates.md`)와 같음.
+   - 공저 책이면 사용자에게 어느 장이 다른 저자의 글인지 확인하고, 그 장은 `boundaries.json`에서 `include: false`로 뺌.
 4. 출력된 장 목록(번호·줄 범위·분량·제목)을 사용자에게 보여 주고 **AskUserQuestion**으로 확인받음: [이대로 진행 / 경계·제목 수정].
    - 수정이면 `boundaries.json`의 `start`·`end`·`title`·`include`를 고치고 `--boundaries`로 다시 실행. OCR 본은 장 번호 헤딩이 빠지는 일이 많으므로 차례(목차)와 대조해서 고침.
 5. `progress.py set "<작업폴더>" STEP1 완료 --note "설교 N장, 제외 …"`

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설교 패턴 아웃라인 매뉴얼</title>
+<style>body{margin:0}</style>
+<style>
+/* 배치: 왼쪽에 붙어 있는 목차, 오른쪽에 읽는 폭 한 단. 좁은 화면에서는 목차가 위로 올라감. */
+:root{
+  --bg:#f6f8f8; --surface:#ffffff; --ink:#16232a; --muted:#56666d; --line:#d5dde0;
+  --accent:#0b6b6f; --accent-soft:#e2f0f0; --code-bg:#eef2f3; --warn:#8a5a00; --warn-soft:#fbf1dc;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10181b; --surface:#172226; --ink:#e4ecee; --muted:#9aabb1; --line:#2b3a40;
+  --accent:#5fc4c4; --accent-soft:#17343a; --code-bg:#1d2a2f; --warn:#e9b955; --warn-soft:#33290f; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#10181b; --surface:#172226; --ink:#e4ecee; --muted:#9aabb1; --line:#2b3a40;
+  --accent:#5fc4c4; --accent-soft:#17343a; --code-bg:#1d2a2f; --warn:#e9b955; --warn-soft:#33290f; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-size:14px}
+nav .label{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:8px}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line)}
+nav a{display:block;padding:5px 12px;color:var(--muted);text-decoration:none;border-left:2px solid transparent;margin-left:-1px}
+nav a:hover,nav a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+main{min-width:0;display:flex;flex-direction:column;gap:56px;max-width:720px}
+header h1{font-size:34px;line-height:1.25;margin:0 0 12px;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:17px}
+header .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+a{color:var(--accent)}
+section{display:flex;flex-direction:column;gap:16px;scroll-margin-top:24px}
+h2{font-size:23px;line-height:1.35;margin:0;padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700;text-wrap:balance}
+h3{font-size:17px;margin:12px 0 0;font-weight:600}
+p,ul,ol{margin:0}
+ul,ol.steps{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--code-bg);white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:500}
+td.wrapcell{white-space:normal}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.cmd{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:var(--code-bg);min-width:0}
+.cmd pre{margin:0;padding:12px 14px;overflow-x:auto;flex:1;min-width:0;font-family:var(--font-mono);font-size:14px;line-height:1.6}
+.cmd button{border:0;border-left:1px solid var(--line);background:transparent;color:var(--accent);font:600 13px var(--font-body);padding:0 14px;cursor:pointer;white-space:nowrap}
+.cmd button:hover{background:var(--accent-soft)}
+.cmd button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:12px 16px;font-size:15px}
+.note b{color:var(--warn)}
+.sample{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;font-size:15px;line-height:1.9;overflow-x:auto}
+.sample .slot{font-weight:700;font-size:16px}
+.sample .l1{padding-left:0}.sample .l2{padding-left:24px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600;margin-left:4px;white-space:nowrap}
+dl{margin:0;display:flex;flex-direction:column;gap:14px}
+dt{font-weight:600}
+dd{margin:2px 0 0;color:var(--muted)}
+footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:820px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:24px 56px}
+  nav{position:static}
+  nav ol{flex-direction:row;flex-wrap:wrap;border-left:0;gap:6px}
+  nav a{border:1px solid var(--line);border-radius:14px;padding:3px 11px;margin:0;background:var(--surface)}
+  nav a:hover,nav a:focus-visible{border-color:var(--accent)}
+  header h1{font-size:27px}
+  td:first-child{white-space:normal}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav aria-label="목차">
+  <div class="label">목차</div>
+  <ol>
+    <li><a href="#prepare">1. 준비와 설치</a></li>
+    <li><a href="#youtube">2. 유튜브 설교 정리</a></li>
+    <li><a href="#book">3. 설교집 정리</a></li>
+    <li><a href="#results">4. 결과물 읽는 법</a></li>
+    <li><a href="#style">5. 문체 규칙</a></li>
+    <li><a href="#notes">6. 알아 둘 점</a></li>
+    <li><a href="#trouble">7. 문제 해결</a></li>
+  </ol>
+</nav>
+
+<main>
+<header>
+  <h1>설교 패턴 아웃라인 사용자 매뉴얼</h1>
+  <p>설교집 한 권이나 유튜브 설교 한 편을 읽고, 설교의 패턴을 분석해 한국어 개조식 아웃라인으로 정리하는 Claude Code 플러그인입니다. 설교를 대신 쓰지 않습니다. 이미 있는 설교의 구조를 정리합니다.</p>
+  <div class="meta">
+    <span>플러그인 <code>sermon-pattern-outline</code> 1.1.0</span>
+    <a href="https://github.com/paul4you-isaac/sermon-pattern-outline">GitHub 저장소</a>
+    <span>MIT 라이선스</span>
+  </div>
+</header>
+
+<section id="prepare">
+  <h2>1. 준비와 설치</h2>
+  <div class="tbl"><table>
+    <tr><th>필요한 것</th><th>용도</th><th>확인 명령</th></tr>
+    <tr><td>Claude Code</td><td class="wrapcell">플러그인 실행</td><td></td></tr>
+    <tr><td>Python 3.10 이상</td><td class="wrapcell">검사·변환 스크립트</td><td><code>python3 --version</code></td></tr>
+    <tr><td>yt-dlp</td><td class="wrapcell">유튜브 자막 받기 (유튜브 스킬만)</td><td><code>yt-dlp --version</code></td></tr>
+  </table></div>
+  <p>yt-dlp가 없으면 터미널에서 설치합니다.</p>
+  <div class="cmd"><pre>brew install yt-dlp</pre><button type="button">복사</button></div>
+  <h3>플러그인 설치</h3>
+  <p>Claude Code 입력창에 아래 두 줄을 차례로 입력합니다.</p>
+  <div class="cmd"><pre>/plugin marketplace add paul4you-isaac/sermon-pattern-outline</pre><button type="button">복사</button></div>
+  <div class="cmd"><pre>/plugin install sermon-pattern-outline@sermon-pattern-outline</pre><button type="button">복사</button></div>
+  <p>설치 뒤 새 세션을 열면 스킬 3개가 보입니다.</p>
+  <div class="tbl"><table>
+    <tr><th>스킬</th><th>입력</th><th>하는 일</th></tr>
+    <tr><td><code>sermon-outline</code></td><td class="wrapcell">유튜브 주소 또는 설교집 파일</td><td class="wrapcell"><b>통합 입구.</b> 입력을 보고 아래 둘 중 알맞은 절차로 보냄</td></tr>
+    <tr><td><code>youtube-sermon-outline</code></td><td class="wrapcell">유튜브 주소, 설교 시작 시각</td><td class="wrapcell">자막 받기 → 패턴 분석 → 아웃라인 → HTML</td></tr>
+    <tr><td><code>book-sermon-outline</code></td><td class="wrapcell">설교집 md 또는 EPUB</td><td class="wrapcell">장 분할 → 패턴 유형 도출 → 승인 → 장별 아웃라인 → 검수</td></tr>
+  </table></div>
+  <p class="note"><b>어느 것을 쓸지 모를 때는</b> <code>/sermon-outline</code> 하나만 기억하면 됩니다. 뒤에 유튜브 주소를 붙이면 유튜브 절차로, 파일 경로를 붙이면 설교집 절차로 갑니다. 설교 원고 한 편(md)을 주어도 됩니다.</p>
+</section>
+
+<section id="youtube">
+  <h2>2. 유튜브 설교 한 편 정리하기</h2>
+  <h3>요청하는 법</h3>
+  <div class="cmd"><pre>/sermon-outline https://youtu.be/&lt;영상ID&gt;</pre><button type="button">복사</button></div>
+  <p>예배 전체 영상이면 설교 시작 시각을 함께 적습니다.</p>
+  <div class="cmd"><pre>/sermon-outline https://www.youtube.com/live/&lt;영상ID&gt; 23:30부터 설교 시작</pre><button type="button">복사</button></div>
+  <p>명령 없이 말로 해도 됩니다. 주소와 함께 "이 설교 영상을 아웃라인으로 정리해 줘"라고 하면 됩니다.</p>
+  <h3>진행 순서</h3>
+  <p>중간에 묻지 않고 끝까지 갑니다.</p>
+  <div class="tbl"><table>
+    <tr><th>단계</th><th>하는 일</th></tr>
+    <tr><td>1 자막 받기</td><td class="wrapcell">영상은 받지 않고 한국어 자막만 받음. 사람이 올린 자막이 있으면 그것을, 없으면 자동 자막을 씀</td></tr>
+    <tr><td>2 패턴 분석</td><td class="wrapcell">설교 구간을 확인하고 관찰 노트와 패턴 프로필(유형 1개)을 씀</td></tr>
+    <tr><td>3 아웃라인</td><td class="wrapcell">프로필의 단락 틀에 맞춰 개조식 아웃라인을 씀</td></tr>
+    <tr><td>4 검사</td><td class="wrapcell">문체 검사와 구조 검사를 위반 0건까지 돌리고, 별도 검수 에이전트가 원문과 대조함</td></tr>
+    <tr><td>5 HTML</td><td class="wrapcell">단독 HTML과 뷰어를 만들고 요약을 보고함</td></tr>
+  </table></div>
+  <p>결과는 현재 폴더 아래 <code>&lt;채널&gt;_설교/&lt;날짜&gt;_&lt;제목&gt;/</code>에 생깁니다.</p>
+  <h3>선택 사항</h3>
+  <ul>
+    <li>"패턴 먼저 보여 줘"라고 하면 아웃라인을 쓰기 전에 패턴 프로필을 보여 주고 승인을 기다립니다.</li>
+    <li>같은 설교자의 영상을 2편 이상 정리한 뒤 "공통 패턴 만들어 줘"라고 하면 설교자 공통 패턴을 만듭니다.</li>
+  </ul>
+</section>
+
+<section id="book">
+  <h2>3. 설교집 한 권 정리하기</h2>
+  <h3>요청하는 법</h3>
+  <div class="cmd"><pre>/sermon-outline &lt;설교집.md 또는 .epub 경로&gt;</pre><button type="button">복사</button></div>
+  <p>말로 해도 됩니다. 파일 경로와 함께 "이 설교집의 패턴을 분석해서 아웃라인으로 만들어 줘"라고 하면 됩니다.</p>
+  <h3>진행 순서</h3>
+  <div class="tbl"><table>
+    <tr><th>단계</th><th>하는 일</th><th>사용자가 할 일</th></tr>
+    <tr><td>1 입력·분할</td><td class="wrapcell">책을 장(설교) 단위로 나눔</td><td class="wrapcell">장 목록 확인</td></tr>
+    <tr><td>2 패턴 분석</td><td class="wrapcell">장마다 관찰하고 패턴 유형 2~3개를 도출함</td><td></td></tr>
+    <tr><td>패턴 승인</td><td class="wrapcell">패턴 프로필을 보여 줌</td><td class="wrapcell">승인, 수정 요청, 유형 수 변경 중 선택</td></tr>
+    <tr><td>3 아웃라인</td><td class="wrapcell">장마다 배정 유형의 단락 틀로 아웃라인을 씀</td><td></td></tr>
+    <tr><td>4 검사</td><td class="wrapcell">별도 검수 에이전트가 문체 규칙을 검사하고 고침</td><td class="wrapcell">변형 표시 권고가 있으면 선택</td></tr>
+    <tr><td>5 보고</td><td class="wrapcell">뷰어와 단독 HTML을 만듦</td><td></td></tr>
+  </table></div>
+  <p class="note"><b>패턴 승인은 생략할 수 없습니다.</b> 승인 전에는 아웃라인을 쓰지 않습니다.</p>
+  <h3>입력 형식</h3>
+  <ul>
+    <li><code>.md</code>는 그대로 씁니다.</li>
+    <li><code>.epub</code>은 스킬이 알아서 md로 바꿔 씁니다.</li>
+    <li>PDF는 먼저 md로 바꿔 주어야 합니다.</li>
+  </ul>
+  <h3>책의 종류에 따른 처리</h3>
+  <ul>
+    <li>설교 1편으로 된 책은 유형을 나누지 않고 단일 설교 메모로 정리합니다.</li>
+    <li>공저 책에서 다른 저자가 쓴 장은 그 설교자의 패턴에서 뺍니다.</li>
+    <li>같은 설교자의 책 2권 이상을 승인까지 마친 뒤 "공통 패턴 종합"을 요청하면 <code>00_설교자공통패턴.md</code>를 만듭니다.</li>
+  </ul>
+  <h3>중단한 작업 이어 하기</h3>
+  <p>같은 작업 폴더를 가리키며 다시 요청하면 <code>00_진행상황.md</code>를 읽고 멈춘 단계부터 이어 갑니다.</p>
+</section>
+
+<section id="results">
+  <h2>4. 결과물 읽는 법</h2>
+  <h3>작업 폴더의 파일</h3>
+  <div class="tbl"><table>
+    <tr><th>파일</th><th>내용</th></tr>
+    <tr><td><code>00_진행상황.md</code></td><td class="wrapcell">단계별 상태와 패턴 승인 여부</td></tr>
+    <tr><td><code>01_목차.md</code></td><td class="wrapcell">장 목록 (제목, 분량, 원문 위치)</td></tr>
+    <tr><td><code>source/</code></td><td class="wrapcell">장별 원문. 유튜브는 60초 단위 문단에 시각이 붙음</td></tr>
+    <tr><td><code>02a_관찰노트/</code></td><td class="wrapcell">장별 관찰 기록</td></tr>
+    <tr><td><code>02_패턴프로필.md</code></td><td class="wrapcell">패턴 유형, 장별 배정표, 용어집, 분석 메모</td></tr>
+    <tr><td><code>03_아웃라인/</code></td><td class="wrapcell">장별 아웃라인</td></tr>
+    <tr><td><code>04_STE검사보고.md</code></td><td class="wrapcell">검수 결과 (설교집)</td></tr>
+    <tr><td><code>&lt;제목&gt;_설교_아웃라인.html</code></td><td class="wrapcell">단독 HTML. 인터넷 없이 브라우저에서 열림</td></tr>
+    <tr><td><code>outline_viewer.html</code></td><td class="wrapcell">뷰어</td></tr>
+  </table></div>
+  <h3>패턴 항목 네 가지</h3>
+  <div class="tbl"><table>
+    <tr><th>기호</th><th>항목</th><th>보는 것</th></tr>
+    <tr><td>P1</td><td>거시 구조</td><td class="wrapcell">설교 전체의 흐름과 단락 배열</td></tr>
+    <tr><td>P2</td><td>논증·수사 기법</td><td class="wrapcell">청중을 설득하는 장치</td></tr>
+    <tr><td>P3</td><td>예화·인용</td><td class="wrapcell">무엇을 어디에 어떤 역할로 썼는지</td></tr>
+    <tr><td>P4</td><td>신학·복음 움직임</td><td class="wrapcell">율법에서 복음으로, 본문에서 그리스도로 옮겨 가는 흐름</td></tr>
+  </table></div>
+  <h3>아웃라인의 모양</h3>
+  <p>눅 18:9-14 설교의 한 단락입니다.</p>
+  <div class="sample" aria-label="아웃라인 예시">
+    <div class="slot">Ⅱ 본문 대조 <span class="tag">구조</span></div>
+    <div class="l1">2. 바리새인은 따로 서서 자기 공로를 자랑함 <span class="tag">인용: 눅 18:11</span><span class="tag">수사: 수사 의문</span></div>
+    <div class="l2">가. 자신이 돋보이려고 따로 섬</div>
+    <div class="l2">나. 하나님과의 인격적 관계가 보이지 않음</div>
+    <div class="l1">4. 하나님은 세리를 의롭다 하심 <span class="tag">인용: 눅 18:14</span><span class="tag">신학: 의롭다 하심</span></div>
+    <div class="l2">가. 자기를 높이는 자는 낮아짐</div>
+    <div class="l2">나. 자기를 낮추는 자는 높아짐</div>
+  </div>
+  <ul>
+    <li><code>Ⅰ</code>, <code>Ⅱ</code>는 단락(슬롯)이고, 이름은 패턴 프로필과 같습니다.</li>
+    <li>단계는 <code>Ⅰ</code>, <code>1.</code>, <code>가.</code> 세 단계까지입니다.</li>
+  </ul>
+  <h3>태그</h3>
+  <div class="tbl"><table>
+    <tr><th>태그</th><th>뜻</th></tr>
+    <tr><td><code>[구조]</code></td><td class="wrapcell">패턴의 단락(슬롯)임</td></tr>
+    <tr><td><code>[수사: 이름]</code></td><td class="wrapcell">여기서 쓴 수사 기법</td></tr>
+    <tr><td><code>[예화: 이름]</code></td><td class="wrapcell">여기서 쓴 예화</td></tr>
+    <tr><td><code>[인용: 출처]</code></td><td class="wrapcell">성경, 책, 시, 찬송 인용</td></tr>
+    <tr><td><code>[신학: 이름]</code></td><td class="wrapcell">신학·복음 움직임이 일어나는 자리</td></tr>
+    <tr><td><code>[변형: 내용]</code></td><td class="wrapcell">이 장이 배정 유형의 틀과 다른 점</td></tr>
+  </table></div>
+  <p>태그 이름은 모두 <code>02_패턴프로필.md</code>의 용어집에 뜻이 있습니다.</p>
+</section>
+
+<section id="style">
+  <h2>5. 아웃라인 문체 규칙</h2>
+  <p>ASD-STE100(단순화된 기술 영어)의 원칙을 한국어 개조체에 맞춘 규칙입니다. 전문은 <code>references/ste-kr-rules.md</code>에 있습니다.</p>
+  <div class="tbl"><table>
+    <tr><th>규칙</th><th>내용</th></tr>
+    <tr><td>한 항목 한 생각</td><td class="wrapcell">생각이 둘이면 항목을 나눔</td></tr>
+    <tr><td>길이</td><td class="wrapcell">한 항목 40자 이하 (태그 제외)</td></tr>
+    <tr><td>종결</td><td class="wrapcell">명사형으로 끝냄 (-ㅁ)</td></tr>
+    <tr><td>능동</td><td class="wrapcell">"되어짐", "보여짐" 같은 피동을 쓰지 않음</td></tr>
+    <tr><td>용어 통일</td><td class="wrapcell">같은 개념은 용어집의 한 낱말로만 씀</td></tr>
+    <tr><td>분명한 말</td><td class="wrapcell">모호한 수식어와 이중 부정을 쓰지 않음</td></tr>
+    <tr><td>계층</td><td class="wrapcell">세 단계까지</td></tr>
+  </table></div>
+  <p>직접 검사할 수 있습니다.</p>
+  <div class="cmd"><pre>python3 scripts/ste_kr_lint.py "&lt;작업폴더&gt;/03_아웃라인" --glossary "&lt;작업폴더&gt;/02_패턴프로필.md"</pre><button type="button">복사</button></div>
+</section>
+
+<section id="notes">
+  <h2>6. 알아 둘 점</h2>
+  <dl>
+    <div><dt>단일 설교의 틀은 설교자 패턴이 아닙니다</dt><dd>유튜브 한 편에서 나온 유형은 그 설교 한 편의 흐름입니다. 설교자의 패턴을 말하려면 여러 편이 필요합니다.</dd></div>
+    <div><dt>자동 자막에는 오류가 있습니다</dt><dd>사람 이름, 지명, 원어는 틀리게 받아 적힌 것이 많습니다. 인용할 때는 영상을 다시 확인하십시오.</dd></div>
+    <div><dt>실존 인물에 대한 확인 안 된 말은 이름을 뺍니다</dt><dd>설교자가 실명으로 말한 추문은 아웃라인에 "설교자가 든 ○○ 사례"로만 적고, 분석 메모에 기록합니다.</dd></div>
+    <div><dt>설교자의 사실 오류는 바로잡아 적습니다</dt><dd>원어 뜻이나 출처가 틀린 경우 아웃라인에는 바른 내용을 쓰고, 분석 메모에 설교자의 설명을 함께 남깁니다.</dd></div>
+    <div><dt>원문과 자막은 저작권자의 것입니다</dt><dd><code>source/</code>의 원문은 개인 연구에만 쓰고 공개하지 마십시오. 저장소에는 책이나 자막의 원문이 들어 있지 않습니다.</dd></div>
+  </dl>
+</section>
+
+<section id="trouble">
+  <h2>7. 문제 해결</h2>
+  <div class="tbl"><table>
+    <tr><th>증상</th><th>원인과 해결</th></tr>
+    <tr><td class="wrapcell">"yt-dlp 가 없음"</td><td class="wrapcell"><code>brew install yt-dlp</code></td></tr>
+    <tr><td class="wrapcell">"'ko' 자막이 없음"</td><td class="wrapcell">영상에 한국어 자막이 없음. 이 플러그인은 음성 인식을 하지 않으므로, 자막이 있는 영상을 쓰거나 원고를 md로 주고 설교집 스킬을 씀</td></tr>
+    <tr><td class="wrapcell">"영상 정보를 못 받음"</td><td class="wrapcell">비공개, 삭제, 연령 제한 영상이거나 yt-dlp가 오래됨. <code>brew upgrade yt-dlp</code></td></tr>
+    <tr><td class="wrapcell">"지정한 구간에 자막이 없음"</td><td class="wrapcell">시작 시각이 영상 길이보다 뒤임</td></tr>
+    <tr><td class="wrapcell">설교집의 장이 잘못 나뉨</td><td class="wrapcell">장 목록 확인 단계에서 "경계 수정"을 고르고 바른 장 제목을 알려 줌</td></tr>
+    <tr><td class="wrapcell">스킬이 안 보임</td><td class="wrapcell">설치 뒤 새 세션을 엶. <code>/plugin</code>에서 설치 상태를 확인함</td></tr>
+    <tr><td class="wrapcell">유튜브 작업에서 <code>check_profile.py</code>가 유형 수로 실패</td><td class="wrapcell">정상임. 유형 2~3개 규칙은 설교 2편 이상에만 적용함</td></tr>
+  </table></div>
+  <h3>테스트 돌리기</h3>
+  <div class="cmd"><pre>python3 -m unittest discover -s tests</pre><button type="button">복사</button></div>
+</section>
+
+<footer>sermon-pattern-outline · <a href="https://github.com/paul4you-isaac/sermon-pattern-outline">github.com/paul4you-isaac/sermon-pattern-outline</a></footer>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.cmd button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.previousElementSibling, text = pre.textContent;
+    function done(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); }
+    function select(){ var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = '선택됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); }
+    try { navigator.clipboard.writeText(text).then(done, select); } catch (e) { select(); }
+  });
+});
+</script>
+</body>
+</html>
