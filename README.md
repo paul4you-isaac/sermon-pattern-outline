@@ -39,3 +39,7 @@ references/  패턴 항목(P1~P4), STE-KR 규칙, 출력 형식
 templates/   아웃라인 뷰어 틀
 tests/       python3 -m unittest discover -s tests
 ```
+
+## 라이선스
+
+[MIT](LICENSE)
