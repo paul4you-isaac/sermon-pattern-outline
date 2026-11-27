@@ -32,7 +32,7 @@
 /sermon-outline <설교집.epub 경로>
 ```
 
-자세한 사용법은 **[사용자 매뉴얼](docs/사용자_매뉴얼.md)** 을 보십시오. 개발 요구사항은 [docs/prd.md](docs/prd.md)에 있습니다.
+자세한 사용법은 **[사용자 매뉴얼(웹)](https://paul4you-isaac.github.io/sermon-pattern-outline/)** 또는 [사용자 매뉴얼(md)](docs/사용자_매뉴얼.md)을 보십시오. 개발 요구사항은 [docs/prd.md](docs/prd.md)에 있습니다.
 
 ## 폴더
 
