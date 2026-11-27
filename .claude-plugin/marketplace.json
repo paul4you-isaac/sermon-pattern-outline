@@ -1,0 +1,11 @@
+{
+  "name": "sermon-pattern-outline",
+  "owner": { "name": "paul4you-isaac" },
+  "plugins": [
+    {
+      "name": "sermon-pattern-outline",
+      "source": "./",
+      "description": "설교집·유튜브 설교의 패턴을 분석하고 한국어 개조식 아웃라인으로 정리하는 스킬·에이전트 모음."
+    }
+  ]
+}
