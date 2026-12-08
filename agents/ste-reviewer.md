@@ -14,7 +14,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 절차
 
-1. `<플러그인>/references/ste-kr-rules.md`를 읽음.
+1. `<플러그인>/references/ste-kr-rules.md`를 읽음. 머리 정보에 `- 스타일: 논증`이 있는 파일은 「논증 스타일」 절의 규칙으로 판정함 (스크립트도 그 줄을 보고 바꿔 검사함).
 2. 스크립트 검사:
    ```bash
    python3 <플러그인>/scripts/ste_kr_lint.py <작업폴더>/03_아웃라인 --glossary <작업폴더>/02_패턴프로필.md --json

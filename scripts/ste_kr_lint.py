@@ -37,6 +37,11 @@ L2_RE = re.compile(r"^(?P<indent>[ \t]*)\d+\.(?!\d)\s*(?P<body>.*)$")
 L3_RE = re.compile(rf"^(?P<indent>[ \t]*)[{GANADA}]\.\s*(?P<body>.*)$")
 L2_MAX_INDENT = 2   # 1. 은 들여쓰지 않음
 L3_MAX_INDENT = 5   # 가. 는 공백 1~5칸 (권장 3칸). 6칸 이상은 4단계로 봄
+# 논증 스타일: ## Ⅰ → 1. → 1) → - (1) 은 공백 1~5칸, - 는 공백 6~9칸)
+ARG_L3_RE = re.compile(r"^(?P<indent>[ \t]*)\d+\)\s*(?P<body>.*)$")
+ARG_L4_RE = re.compile(r"^(?P<indent>[ \t]*)-\s+(?P<body>.*)$")
+ARG_L4_MIN_INDENT, ARG_L4_MAX_INDENT = 6, 9
+STYLE_RE = re.compile(r"^-\s*스타일\s*[:：]\s*(?P<style>\S+)")
 OTHER_LIST_RE = re.compile(r"^(?P<indent>\s*)(?:[-*+]|\(\d+\)|[①-⑳]|[a-zA-Z]\.|\d+\))\s+(?P<body>.*)$")
 ROMAN_MARKER_RE = re.compile(rf"^[{ROMAN}]+\.?\s*")
 TRAILING_PAREN_RE = re.compile(r"\s*[\(（][^()（）]*[\)）]\s*$")
@@ -63,6 +68,7 @@ class Config:
     double_negation_forbidden: list[str] = field(default_factory=list)
     one_idea_candidates: list[str] = field(default_factory=list)
     tag_names: list[str] = field(default_factory=lambda: ["구조", "수사", "예화", "인용", "신학", "변형"])
+    argument_evidence_max_length: int = 60
 
 
 def load_config(path: Path) -> Config:
@@ -142,6 +148,8 @@ def lint_text(lines: list[str], cfg: Config, glossary: dict[str, str], fname: st
     in_code = False
     in_comment = False
     has_l2_in_slot = False
+    has_l3_in_slot = False
+    argument = False  # 머리 정보에 '- 스타일: 논증'이 있으면 논증 스타일로 검사
 
     for no, raw in enumerate(lines, start=1):
         line = raw.rstrip("\n").lstrip("﻿") if no == 1 else raw.rstrip("\n")
@@ -167,6 +175,8 @@ def lint_text(lines: list[str], cfg: Config, glossary: dict[str, str], fname: st
         if m_slot:
             in_body = True
         if not in_body:
+            if (ms := STYLE_RE.match(stripped)):
+                argument = ms.group("style").startswith("논증")
             continue
 
         if DEEP_HEADING_RE.match(line):
@@ -176,12 +186,31 @@ def lint_text(lines: list[str], cfg: Config, glossary: dict[str, str], fname: st
         if m_slot:
             kind = "slot"
             body = ROMAN_MARKER_RE.sub("", m_slot.group("body"))
-            has_l2_in_slot = False
+            has_l2_in_slot = has_l3_in_slot = False
         elif (m := L2_RE.match(line)):
             kind, body = "item", m.group("body")
             has_l2_in_slot = True
+            has_l3_in_slot = False
             if len(m.group("indent").expandtabs(4)) > L2_MAX_INDENT:
                 out.append(Finding(fname, no, "STE-8", stripped, "1. 항목은 들여쓰지 않음 (들여 쓴 번호는 4단계로 봄)"))
+        elif argument and (m := ARG_L3_RE.match(line)):
+            kind, body = "item", m.group("body")
+            indent = len(m.group("indent").expandtabs(4))
+            has_l3_in_slot = True
+            if not has_l2_in_slot:
+                out.append(Finding(fname, no, "STE-8", stripped, "1) 항목 앞에 1. 항목이 없음"))
+            elif indent == 0 or indent > L3_MAX_INDENT:
+                out.append(Finding(fname, no, "STE-8", stripped, f"1) 항목은 공백 1~{L3_MAX_INDENT}칸 들여씀 (현재 {indent}칸)"))
+        elif argument and (m := ARG_L4_RE.match(line)):
+            kind, body = "evidence", m.group("body")
+            indent = len(m.group("indent").expandtabs(4))
+            if not has_l3_in_slot:
+                out.append(Finding(fname, no, "STE-8", stripped, "- 근거 줄 앞에 1) 항목이 없음"))
+            elif not ARG_L4_MIN_INDENT <= indent <= ARG_L4_MAX_INDENT:
+                out.append(Finding(fname, no, "STE-8", stripped, f"- 근거 줄은 공백 {ARG_L4_MIN_INDENT}~{ARG_L4_MAX_INDENT}칸 들여씀 (현재 {indent}칸)"))
+        elif argument and L3_RE.match(line):
+            out.append(Finding(fname, no, "STE-8", stripped, "논증 스타일의 마커는 ## Ⅰ → 1. → 1) → - 뿐임 (가. 대신 1) 씀)"))
+            kind, body = "item", L3_RE.match(line).group("body")
         elif (m := L3_RE.match(line)):
             kind, body = "item", m.group("body")
             indent = len(m.group("indent").expandtabs(4))
@@ -199,12 +228,13 @@ def lint_text(lines: list[str], cfg: Config, glossary: dict[str, str], fname: st
         if not text:
             continue
 
-        # STE-2 길이
-        if len(text) > cfg.max_length:
-            out.append(Finding(fname, no, "STE-2", text, f"{len(text)}자 (최대 {cfg.max_length}자)"))
+        # STE-2 길이 (논증 스타일의 - 근거 줄은 따로 정한 길이)
+        limit = cfg.argument_evidence_max_length if kind == "evidence" else cfg.max_length
+        if len(text) > limit:
+            out.append(Finding(fname, no, "STE-2", text, f"{len(text)}자 (최대 {limit}자)"))
 
-        # STE-3 명사형 종결 (목록 항목만)
-        if kind == "item":
+        # STE-3 명사형 종결 (목록 항목만). 논증 스타일은 반문(?으로 끝남)도 허용
+        if kind in ("item", "evidence") and not (argument and text.rstrip().endswith(("?", "？"))):
             jong = final_jong(text)
             if jong not in cfg.allowed_final_jong:
                 why = "마지막 글자가 한글이 아님" if jong is None else f"종성 '{jong or '없음'}'"
@@ -234,7 +264,7 @@ def lint_text(lines: list[str], cfg: Config, glossary: dict[str, str], fname: st
                 break
 
         # STE-1 후보 (위반 아님)
-        if kind == "item":
+        if kind in ("item", "evidence"):
             for term in cfg.one_idea_candidates:
                 if term in text:
                     out.append(Finding(fname, no, "STE-1", text, f"접속 표현 '{term.strip()}' — 생각이 둘인지 검수자가 판정", kind="candidate"))

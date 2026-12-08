@@ -366,3 +366,32 @@ class TestNormSlot(unittest.TestCase):
         self.assertEqual(CO.norm_slot("Ⅱ 두 길 대비(인물 진단)"), CO.norm_slot("## Ⅱ 두 길 대비 [구조]"[3:]))
         self.assertEqual(CO.norm_slot("Ⅲ 열쇠 질문: 표적 질문 [구조]"), "열쇠질문")
         self.assertEqual(CO.norm_slot("Ⅳ 참된 ○○ 제시 [구조] [변형: x]"), "참된○○제시")
+
+
+# ---------- build_viewer ----------
+
+import build_viewer as BV  # noqa: E402
+
+
+class TestViewerLevels(unittest.TestCase):
+    def test_argument_style_levels_and_marks(self):
+        with tempfile.TemporaryDirectory() as d:
+            wd = Path(d)
+            (wd / "02_패턴프로필.md").write_text("# 프로필\n", encoding="utf-8")
+            (wd / "03_아웃라인").mkdir()
+            src = (ROOT / "tests" / "fixtures" / "good_argument_outline.md").read_text(encoding="utf-8")
+            (wd / "03_아웃라인" / "01_두_아들.md").write_text(src, encoding="utf-8")
+            ch = BV.collect(wd)["chapters"][0]
+        self.assertEqual(ch["meta"]["스타일"], "논증")
+        items = ch["slots"][0]["items"]
+        self.assertEqual([(i["lvl"], i["mark"]) for i in items], [(2, "1."), (3, "1)"), (2, "2."), (3, "1)"), (4, "-")])
+
+    def test_default_style_levels(self):
+        with tempfile.TemporaryDirectory() as d:
+            wd = Path(d)
+            (wd / "02_패턴프로필.md").write_text("# 프로필\n", encoding="utf-8")
+            (wd / "03_아웃라인").mkdir()
+            src = (ROOT / "tests" / "fixtures" / "good_outline.md").read_text(encoding="utf-8")
+            (wd / "03_아웃라인" / "01_두_아들.md").write_text(src, encoding="utf-8")
+            items = BV.collect(wd)["chapters"][0]["slots"][1]["items"]
+        self.assertEqual([(i["lvl"], i["mark"]) for i in items], [(2, "1."), (3, "가."), (3, "나.")])

@@ -230,5 +230,49 @@ class TestCli(unittest.TestCase):
 
 import unittest.mock  # noqa: E402
 
+ARG_HEAD = ["# 시험", "- 본문: 눅 15장", "- 스타일: 논증", "", "## Ⅰ 도입 [구조]"]
+
+
+def lint_arg(*body: str):
+    found = L.lint_text(ARG_HEAD + list(body), CFG, {})
+    return [f for f in found if f.kind == "violation"]
+
+
+class TestArgumentStyle(unittest.TestCase):
+    def test_template_example_passes(self):
+        lines = (FIX / "good_argument_outline.md").read_text(encoding="utf-8").splitlines()
+        v = [f for f in L.lint_text(lines, CFG, {}) if f.kind == "violation"]
+        self.assertEqual(v, [], [f"{f.line} {f.rule} {f.text}" for f in v])
+
+    def test_four_levels_allowed(self):
+        v = lint_arg("1. 통념 왈: 둘째 아들만 탕자임", "   1) 전통 해석을 따름", "      - 2016년 알파고가 바둑 대국에서 이김")
+        self.assertEqual(v, [], [f"{f.rule} {f.detail}" for f in v])
+
+    def test_question_ending_allowed(self):
+        self.assertEqual(lint_arg("1. 그렇다면, 맏아들은 곁에 있었는가?"), [])
+
+    def test_question_ending_not_allowed_in_default_style(self):
+        v, _ = lint("1. 그렇다면, 맏아들은 곁에 있었는가?")
+        self.assertIn("STE-3", rules(v))
+
+    def test_evidence_length_60(self):
+        ok = "      - " + "가" * 58 + "함"
+        self.assertEqual(lint_arg("1. 주장함", "   1) 논점임", ok), [])
+        long = "      - " + "가" * 60 + "함"
+        self.assertIn("STE-2", rules(lint_arg("1. 주장함", "   1) 논점임", long)))
+        self.assertIn("STE-2", rules(lint_arg("1. " + "가" * 40 + "함")))
+
+    def test_ganada_is_violation(self):
+        self.assertIn("STE-8", rules(lint_arg("1. 주장함", "   가. 하위 논점임")))
+
+    def test_order_and_indent(self):
+        self.assertIn("STE-8", rules(lint_arg("   1) 1. 없이 나온 논점임")))
+        self.assertIn("STE-8", rules(lint_arg("1. 주장함", "      - 1) 없이 나온 근거임")))
+        self.assertIn("STE-8", rules(lint_arg("1. 주장함", "   1) 논점임", "   - 덜 들여 쓴 근거임")))
+        self.assertIn("STE-8", rules(lint_arg("1. 주장함", "1) 들여 쓰지 않은 논점임")))
+        # 새 1. 이 나오면 앞 1) 은 이어지지 않음
+        self.assertIn("STE-8", rules(lint_arg("1. 주장함", "   1) 논점임", "2. 다음 주장임", "      - 근거임")))
+
+
 if __name__ == "__main__":
     unittest.main()

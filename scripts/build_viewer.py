@@ -22,7 +22,8 @@ from check_profile import section  # noqa: E402
 
 TEMPLATE = HERE.parent / "templates" / "outline_viewer.html"
 TAG_RE = re.compile(r"\[(구조|수사|예화|인용|신학|변형)(?:\s*:\s*([^\]]*))?\]")
-ITEM_RE = re.compile(r"^(\s*)(\d+|[가-하])\.\s*(.*)$")
+ITEM_RE = re.compile(r"^(\s*)(\d+\.|[가-하]\.|\d+\)|-)\s*(.*)$")
+ITEM_LVL = {".": 2, ")": 3, "-": 4}  # 1. → 2단계, 가. 와 1) → 3단계, - → 4단계 (논증 스타일)
 
 
 def collect(wd: Path) -> dict:
@@ -46,7 +47,7 @@ def collect(wd: Path) -> dict:
             if line.startswith("# "):
                 ch["title"] = line[2:].strip()
                 continue
-            mm = re.match(r"^-\s*(본문|배정 유형|공통 유형|요지)\s*:\s*(.+)$", line)
+            mm = re.match(r"^-\s*(본문|배정 유형|공통 유형|스타일|요지)\s*:\s*(.+)$", line)
             if mm and not ch["slots"]:
                 ch["meta"][mm.group(1)] = mm.group(2).strip()
                 continue
@@ -57,7 +58,8 @@ def collect(wd: Path) -> dict:
                 continue
             mi = ITEM_RE.match(line)
             if mi and ch["slots"]:
-                ch["slots"][-1]["items"].append({"lvl": 2 if mi.group(2).isdigit() else 3, "mark": mi.group(2),
+                ch["slots"][-1]["items"].append({"lvl": 3 if mi.group(2)[0] in "가나다라마바사아자차카타파하" else ITEM_LVL[mi.group(2)[-1]],
+                                                 "mark": mi.group(2),
                                                  "text": TAG_RE.sub("", mi.group(3)).strip(), "tags": tags})
         chapters.append(ch)
     return {"types": types, "flow": m.group(1).strip() if m else "", "chapters": chapters}

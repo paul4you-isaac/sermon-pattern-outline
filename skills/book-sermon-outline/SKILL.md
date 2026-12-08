@@ -68,9 +68,13 @@ python3 "$PLUGIN/scripts/progress.py" next "<작업폴더>"
 ## STEP 3 — 아웃라인 (outline-writer 에이전트)
 
 1. `progress.py gate "<작업폴더>"`가 0으로 끝나는지 확인하고 `progress.py set "<작업폴더>" STEP3 진행`
-2. `outline-writer` 에이전트를 호출함. 넘길 것: 작업폴더 절대 경로, PLUGIN 경로. 장이 많으면 장 범위를 나눠 여러 번 호출함.
-3. 직접 확인: `python3 "$PLUGIN/scripts/check_outline.py" "<작업폴더>"`. 실패하면 실패 목록을 붙여 한 번 더 맡김.
-4. `progress.py set "<작업폴더>" STEP3 완료 --note "아웃라인 N편"`
+2. 아웃라인 스타일을 AskUserQuestion으로 한 번 물음. 사용자가 이미 말했으면 묻지 않음.
+   - `기본` (추천): `## Ⅰ` → `1.` → `가.` 슬롯 개조식
+   - `논증`: `## Ⅰ` → `1.` → `1)` → `-`. 주장·반문·근거·전환·대안 순서로 논증 흐름을 따라감 (`references/output-templates.md` 「논증 스타일」)
+   고른 스타일은 `progress.py set "<작업폴더>" STEP3 진행 --note "스타일: <기본|논증>"`으로 기록함.
+3. `outline-writer` 에이전트를 호출함. 넘길 것: 작업폴더 절대 경로, PLUGIN 경로, 스타일. 장이 많으면 장 범위를 나눠 여러 번 호출함.
+4. 직접 확인: `python3 "$PLUGIN/scripts/check_outline.py" "<작업폴더>"`. 실패하면 실패 목록을 붙여 한 번 더 맡김.
+5. `progress.py set "<작업폴더>" STEP3 완료 --note "아웃라인 N편, 스타일: <기본|논증>"`
 
 ## STEP 4 — STE 검사 (ste-reviewer 에이전트)
 
